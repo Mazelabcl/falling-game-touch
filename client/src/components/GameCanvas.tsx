@@ -12,6 +12,7 @@ const GameCanvas: React.FC = () => {
   const gameBackgroundRef = useRef<HTMLImageElement>();
   const basketImageRef = useRef<HTMLImageElement>();
   const goodObjectImagesRef = useRef<Map<string, HTMLImageElement>>(new Map());
+  const badObjectImagesRef = useRef<Map<string, HTMLImageElement>>(new Map());
   
   const { 
     phase, 
@@ -52,15 +53,33 @@ const GameCanvas: React.FC = () => {
       const imageSrc = `/images/good-objects/${number}.png`;
       
       image.onload = () => {
-        console.log(`Loaded image: ${imageSrc}`);
+        console.log(`Loaded good image: ${imageSrc}`);
       };
       
       image.onerror = () => {
-        console.error(`Failed to load image: ${imageSrc}`);
+        console.error(`Failed to load good image: ${imageSrc}`);
       };
       
       image.src = imageSrc;
       goodObjectImagesRef.current.set(imageSrc, image);
+    });
+
+    // Pre-load bad object images with proper error handling
+    const badNumbers = ['1', '9', '15', '18', '21', '27', '33', '35', '39', '45', '49', '51', '57', '63', '93', '99'];
+    badNumbers.forEach(number => {
+      const image = new Image();
+      const imageSrc = `/images/bad-objects/${number}.png`;
+      
+      image.onload = () => {
+        console.log(`Loaded bad image: ${imageSrc}`);
+      };
+      
+      image.onerror = () => {
+        console.error(`Failed to load bad image: ${imageSrc}`);
+      };
+      
+      image.src = imageSrc;
+      badObjectImagesRef.current.set(imageSrc, image);
     });
   }, [config.gameSpeed]);
 
@@ -215,8 +234,44 @@ const GameCanvas: React.FC = () => {
         ctx.moveTo(object.x + object.size/2, object.y + object.size/2 - 8);
         ctx.lineTo(object.x + object.size/2, object.y + object.size/2 + 8);
         ctx.stroke();
+      } else if (object.type === 'bad' && object.imageSrc) {
+        // Draw bad object using composite number image
+        const imageKey = object.imageSrc;
+        let image = badObjectImagesRef.current.get(imageKey);
+        
+        if (image && image.complete && image.naturalWidth > 0) {
+          // Draw the composite number image
+          try {
+            ctx.drawImage(image, object.x, object.y, object.size, object.size);
+          } catch (e) {
+            // Fallback if image fails to draw
+            ctx.fillStyle = '#FF4444';
+            ctx.beginPath();
+            ctx.arc(object.x + object.size/2, object.y + object.size/2, object.size/2, 0, 2 * Math.PI);
+            ctx.fill();
+          }
+        } else {
+          // Fallback while image loads or if image failed
+          ctx.fillStyle = '#FF4444';
+          ctx.beginPath();
+          ctx.arc(object.x + object.size/2, object.y + object.size/2, object.size/2, 0, 2 * Math.PI);
+          ctx.fill();
+          ctx.strokeStyle = '#CC0000';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          
+          // Draw X
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(object.x + object.size/2 - 8, object.y + object.size/2 - 8);
+          ctx.lineTo(object.x + object.size/2 + 8, object.y + object.size/2 + 8);
+          ctx.moveTo(object.x + object.size/2 + 8, object.y + object.size/2 - 8);
+          ctx.lineTo(object.x + object.size/2 - 8, object.y + object.size/2 + 8);
+          ctx.stroke();
+        }
       } else {
-        // Draw bad object (red X)
+        // Fallback for bad objects without image
         ctx.fillStyle = '#FF4444';
         ctx.beginPath();
         ctx.arc(object.x + object.size/2, object.y + object.size/2, object.size/2, 0, 2 * Math.PI);

@@ -35,6 +35,8 @@ export class GameEngine {
     
     // Array of prime numbers for good objects
     const goodNumbers = ['2', '3', '5', '7', '11', '13', '17', '19', '23', '29', '31', '37', '41', '43', '47', '53', '59', '83', '89', '97'];
+    // Array of composite numbers for bad objects
+    const badNumbers = ['1', '9', '15', '18', '21', '27', '33', '35', '39', '45', '49', '51', '57', '63', '93', '99'];
     
     const baseObject = {
       id: `obj_${Date.now()}_${Math.random()}`,
@@ -53,7 +55,11 @@ export class GameEngine {
         imageSrc: `/images/good-objects/${randomNumber}.png`
       };
     } else {
-      return baseObject;
+      const randomNumber = badNumbers[Math.floor(Math.random() * badNumbers.length)];
+      return {
+        ...baseObject,
+        imageSrc: `/images/bad-objects/${randomNumber}.png`
+      };
     }
   }
   

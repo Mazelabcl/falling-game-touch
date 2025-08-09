@@ -20,44 +20,44 @@ const FallingGame: React.FC = () => {
     resetGame();
   };
 
+  const handleScreenClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const clickY = event.clientY - rect.top;
+    const screenHeight = rect.height;
+    
+    // Only start game if clicked in bottom 60% of screen (center-down area)
+    if (clickY > screenHeight * 0.4) {
+      handleStartClick();
+    }
+  };
+
   const renderStartScreen = () => (
     <div 
-      className="w-full h-full flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat"
+      className="w-full h-full flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat cursor-pointer"
       style={{ 
-        backgroundImage: "url('/images/background.jpg')",
+        backgroundImage: "url('/images/background.png')",
         backgroundColor: '#4a90e2' // Fallback color
       }}
+      onClick={handleScreenClick}
     >
       <div className="absolute top-4 right-4 z-10">
         <Button
           variant="outline"
           size="sm"
-          onClick={() => setShowConfig(true)}
+          onClick={(e) => {
+            e.stopPropagation(); // Prevent triggering game start
+            setShowConfig(true);
+          }}
           className="bg-white/80 hover:bg-white/90"
         >
           <Settings className="w-4 h-4" />
         </Button>
       </div>
       
-      <div className="text-center text-white bg-black/50 p-8 rounded-lg">
-        <h1 className="text-4xl font-bold mb-4">Falling Game</h1>
-        <p className="text-lg mb-6">Click to catch the good objects and avoid the bad ones!</p>
-        <Button 
-          onClick={handleStartClick}
-          size="lg"
-          className="text-xl px-8 py-4"
-        >
-          Start Game
-        </Button>
-        <div className="mt-4">
-          <Button
-            variant="outline"
-            onClick={toggleMute}
-            className="bg-white/20 text-white border-white/30"
-          >
-            {isMuted ? '🔇 Sound Off' : '🔊 Sound On'}
-          </Button>
-        </div>
+      {/* Make the clickable area more obvious */}
+      <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 text-center text-white">
+        <p className="text-sm opacity-75 mb-2">Click here to start</p>
+        <div className="w-8 h-8 border-2 border-white rounded-full animate-pulse mx-auto"></div>
       </div>
     </div>
   );
@@ -70,7 +70,7 @@ const FallingGame: React.FC = () => {
       <div 
         className="w-full h-full flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat"
         style={{ 
-          backgroundImage: "url('/images/background.jpg')",
+          backgroundImage: "url('/images/background.png')",
           backgroundColor: '#4a90e2'
         }}
       >

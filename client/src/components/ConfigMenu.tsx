@@ -41,21 +41,21 @@ const ConfigMenu: React.FC<ConfigMenuProps> = ({ isOpen, onClose }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]" aria-describedby="config-description">
+      <DialogContent className="sm:max-w-[500px] bg-white text-black border-2 border-gray-300 shadow-xl" aria-describedby="config-description">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold text-center">Game Configuration</DialogTitle>
+          <DialogTitle className="text-2xl font-bold text-center text-black">Game Configuration</DialogTitle>
         </DialogHeader>
         <div id="config-description" className="sr-only">
           Configure game settings including speed, time, and points to win
         </div>
         
         <div className="space-y-6 py-4">
-          <Card>
+          <Card className="bg-gray-50 border-gray-200">
             <CardContent className="pt-6">
               <div className="space-y-6">
                 {/* Game Speed */}
                 <div className="space-y-3">
-                  <Label className="text-base font-semibold">
+                  <Label className="text-base font-semibold text-black">
                     Game Speed: {config.gameSpeed}/10
                   </Label>
                   <Slider
@@ -66,14 +66,14 @@ const ConfigMenu: React.FC<ConfigMenuProps> = ({ isOpen, onClose }) => {
                     step={1}
                     className="w-full"
                   />
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-700">
                     Controls how fast objects fall and how frequently they spawn
                   </p>
                 </div>
 
                 {/* Play Time */}
                 <div className="space-y-3">
-                  <Label className="text-base font-semibold">
+                  <Label className="text-base font-semibold text-black">
                     Play Time: {config.playTime} seconds
                   </Label>
                   <Slider
@@ -84,14 +84,14 @@ const ConfigMenu: React.FC<ConfigMenuProps> = ({ isOpen, onClose }) => {
                     step={15}
                     className="w-full"
                   />
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-700">
                     How long each game lasts (30 to 180 seconds)
                   </p>
                 </div>
 
                 {/* Points to Win */}
                 <div className="space-y-3">
-                  <Label className="text-base font-semibold">
+                  <Label className="text-base font-semibold text-black">
                     Points to Win: {config.pointsToWin}
                   </Label>
                   <Slider
@@ -102,14 +102,14 @@ const ConfigMenu: React.FC<ConfigMenuProps> = ({ isOpen, onClose }) => {
                     step={25}
                     className="w-full"
                   />
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-700">
                     Target score needed to win the game
                   </p>
                 </div>
 
                 {/* Falling Speed */}
                 <div className="space-y-3">
-                  <Label className="text-base font-semibold">
+                  <Label className="text-base font-semibold text-black">
                     Object Speed: {config.fallingSpeed}/10
                   </Label>
                   <Slider
@@ -120,7 +120,7 @@ const ConfigMenu: React.FC<ConfigMenuProps> = ({ isOpen, onClose }) => {
                     step={1}
                     className="w-full"
                   />
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-700">
                     Base speed at which objects fall from the top
                   </p>
                 </div>
@@ -130,10 +130,10 @@ const ConfigMenu: React.FC<ConfigMenuProps> = ({ isOpen, onClose }) => {
 
           {/* Action Buttons */}
           <div className="flex justify-between pt-4">
-            <Button variant="outline" onClick={resetToDefaults}>
+            <Button variant="outline" onClick={resetToDefaults} className="bg-white text-black border-gray-300 hover:bg-gray-100">
               Reset to Defaults
             </Button>
-            <Button onClick={onClose}>
+            <Button onClick={onClose} className="bg-blue-600 text-white hover:bg-blue-700">
               Save & Close
             </Button>
           </div>

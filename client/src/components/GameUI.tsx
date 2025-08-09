@@ -48,12 +48,12 @@ const GameUI: React.FC = () => {
         </Button>
       </div>
 
-      {/* Right side progress bar - vertical, larger and cyan colored */}
-      <div className="absolute right-4 top-1/2 transform -translate-y-1/2 w-12 pointer-events-auto" style={{ height: '75vh' }}>
-        <div className="bg-black/40 p-4 rounded-lg h-full flex flex-col items-center">
-          <div className="flex-1 w-6 bg-gray-800/50 rounded-full overflow-hidden relative border border-cyan-400/30">
+      {/* Right side progress bar - vertical, thinner and more transparent */}
+      <div className="absolute right-4 top-1/2 transform -translate-y-1/2 w-8 pointer-events-auto" style={{ height: '75vh' }}>
+        <div className="bg-black/20 p-2 rounded-lg h-full flex flex-col items-center">
+          <div className="flex-1 w-3 bg-gray-800/30 rounded-full overflow-hidden relative border border-cyan-400/20">
             <div 
-              className="absolute bottom-0 w-full bg-gradient-to-t from-cyan-400 to-cyan-200 transition-all duration-300 ease-out rounded-full shadow-lg shadow-cyan-400/50"
+              className="absolute bottom-0 w-full bg-gradient-to-t from-cyan-400/80 to-cyan-200/60 transition-all duration-300 ease-out rounded-full shadow-lg shadow-cyan-400/30"
               style={{ height: `${progressPercentage}%` }}
             />
             
@@ -62,11 +62,20 @@ const GameUI: React.FC = () => {
               {[25, 50, 75].map(marker => (
                 <div
                   key={marker}
-                  className="absolute w-full border-t border-cyan-400/20"
+                  className="absolute w-full border-t border-cyan-400/15"
                   style={{ bottom: `${marker}%` }}
                 />
               ))}
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Timer in top left */}
+      <div className="absolute top-4 left-4 pointer-events-auto">
+        <div className="bg-black/50 text-white px-4 py-2 rounded-lg border border-cyan-400/30">
+          <div className="text-2xl font-bold text-cyan-400">
+            {Math.ceil(timeRemaining)}
           </div>
         </div>
       </div>

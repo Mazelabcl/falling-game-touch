@@ -93,7 +93,9 @@ const GameCanvas: React.FC = () => {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const mouseX = (event.clientX - rect.left) * scaleX;
-    updateBasketPosition(mouseX);
+    // Clamp basket position to keep it within screen bounds (accounting for basket width)
+    const clampedX = Math.max(180, Math.min(900, mouseX)); // 180px from edge for 360px wide basket
+    updateBasketPosition(clampedX);
   }, [phase, updateBasketPosition]);
 
   // Set up mouse event listener
@@ -152,9 +154,29 @@ const GameCanvas: React.FC = () => {
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     
-    // Draw background image or fallback
+    // Draw background image scaled to cover full width
     if (gameBackgroundRef.current && gameBackgroundRef.current.complete) {
-      ctx.drawImage(gameBackgroundRef.current, 0, 0, canvas.width, canvas.height);
+      // Scale the background to cover the full canvas width
+      const imgWidth = gameBackgroundRef.current.naturalWidth;
+      const imgHeight = gameBackgroundRef.current.naturalHeight;
+      const imgAspectRatio = imgWidth / imgHeight;
+      const canvasAspectRatio = canvas.width / canvas.height;
+      
+      let drawWidth, drawHeight, offsetX = 0, offsetY = 0;
+      
+      if (imgAspectRatio > canvasAspectRatio) {
+        // Image is wider than canvas, fit to height and center horizontally
+        drawHeight = canvas.height;
+        drawWidth = drawHeight * imgAspectRatio;
+        offsetX = -(drawWidth - canvas.width) / 2;
+      } else {
+        // Image is taller than canvas, fit to width
+        drawWidth = canvas.width;
+        drawHeight = drawWidth / imgAspectRatio;
+        offsetY = Math.max(0, -(drawHeight - canvas.height) / 2);
+      }
+      
+      ctx.drawImage(gameBackgroundRef.current, offsetX, offsetY, drawWidth, drawHeight);
     } else {
       // Fallback background
       ctx.fillStyle = '#1e3a8a'; // Dark blue background similar to the image

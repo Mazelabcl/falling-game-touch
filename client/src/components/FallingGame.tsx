@@ -54,10 +54,9 @@ const FallingGame: React.FC = () => {
         </Button>
       </div>
       
-      {/* Make the clickable area more obvious */}
+      {/* Simple click instruction */}
       <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 text-center text-white">
-        <p className="text-sm opacity-75 mb-2">Click here to start</p>
-        <div className="w-8 h-8 border-2 border-white rounded-full animate-pulse mx-auto"></div>
+        <p className="text-lg font-semibold">Toca para empezar</p>
       </div>
     </div>
   );

@@ -30,7 +30,7 @@ export class GameEngine {
   
   createFallingObject(): FallingObject {
     const isGood = Math.random() > 0.3; // 70% chance for good objects
-    const x = Math.random() * 920 + 80; // Random x position within bounds (1080 - 160 padding)
+    const x = Math.random() * 760 + 160; // Random x position within bounds (1080 - 320 padding for larger objects)
     const trajectoryVariation = (Math.random() - 0.5) * 150; // Slight horizontal movement
     
     // Array of prime numbers for good objects
@@ -45,7 +45,7 @@ export class GameEngine {
       vx: trajectoryVariation,
       vy: 200 + (this.gameSpeed * 30), // Base falling speed + game speed modifier
       type: isGood ? 'good' as const : 'bad' as const,
-      size: 160 // Much larger size for better readability of number images
+      size: 320 // Extra large size for maximum readability of number images
     };
 
     if (isGood) {

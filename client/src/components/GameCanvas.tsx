@@ -37,19 +37,28 @@ const GameCanvas: React.FC = () => {
     
     // Load game background image
     const gameBackground = new Image();
-    gameBackground.src = '/images/game-bg.jpg';
+    gameBackground.src = '/images/game-background.png';
     gameBackgroundRef.current = gameBackground;
     
     // Load basket image
     const basketImage = new Image();
-    basketImage.src = '/images/portal-basket.png';
+    basketImage.src = '/images/basket.png';
     basketImageRef.current = basketImage;
 
-    // Pre-load good object images
+    // Pre-load good object images with proper error handling
     const goodNumbers = ['2', '3', '5', '7', '11', '13', '17', '19', '23', '29', '31', '37', '41', '43', '47', '53', '59', '83', '89', '97'];
     goodNumbers.forEach(number => {
       const image = new Image();
       const imageSrc = `/images/good-objects/${number}.png`;
+      
+      image.onload = () => {
+        console.log(`Loaded image: ${imageSrc}`);
+      };
+      
+      image.onerror = () => {
+        console.error(`Failed to load image: ${imageSrc}`);
+      };
+      
       image.src = imageSrc;
       goodObjectImagesRef.current.set(imageSrc, image);
     });
@@ -156,21 +165,36 @@ const GameCanvas: React.FC = () => {
         const imageKey = object.imageSrc;
         let image = goodObjectImagesRef.current.get(imageKey);
         
-        if (!image) {
-          // Load image if not already loaded
-          image = new Image();
-          image.src = object.imageSrc;
-          goodObjectImagesRef.current.set(imageKey, image);
-        }
-        
-        if (image.complete) {
-          ctx.drawImage(image, object.x, object.y, object.size, object.size);
+        if (image && image.complete && image.naturalWidth > 0) {
+          // Draw the number image
+          try {
+            ctx.drawImage(image, object.x, object.y, object.size, object.size);
+          } catch (e) {
+            // Fallback if image fails to draw
+            ctx.fillStyle = '#32CD32';
+            ctx.beginPath();
+            ctx.arc(object.x + object.size/2, object.y + object.size/2, object.size/2, 0, 2 * Math.PI);
+            ctx.fill();
+          }
         } else {
-          // Fallback while image loads
+          // Fallback while image loads or if image failed
           ctx.fillStyle = '#32CD32';
           ctx.beginPath();
           ctx.arc(object.x + object.size/2, object.y + object.size/2, object.size/2, 0, 2 * Math.PI);
           ctx.fill();
+          ctx.strokeStyle = '#228B22';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          
+          // Draw plus sign
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(object.x + object.size/2 - 8, object.y + object.size/2);
+          ctx.lineTo(object.x + object.size/2 + 8, object.y + object.size/2);
+          ctx.moveTo(object.x + object.size/2, object.y + object.size/2 - 8);
+          ctx.lineTo(object.x + object.size/2, object.y + object.size/2 + 8);
+          ctx.stroke();
         }
       } else if (object.type === 'good') {
         // Fallback for good objects without image

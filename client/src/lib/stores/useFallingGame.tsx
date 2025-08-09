@@ -76,7 +76,7 @@ export const useFallingGame = create<FallingGameStore>()(
     },
     
     updateBasketPosition: (x: number) => {
-      set({ basketX: Math.max(80, Math.min(1000, x)) }); // Keep basket within bounds for 1080px width
+      set({ basketX: Math.max(180, Math.min(900, x)) }); // Adjusted bounds for larger portal (360px wide)
     },
     
     updateGameState: (deltaTime: number) => {

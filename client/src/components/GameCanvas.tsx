@@ -84,10 +84,10 @@ const GameCanvas: React.FC = () => {
         addFallingObject(newObject);
       }
       
-      // Check collisions - adjust for new portal position and size
-      const basketY = 1750; // Updated position for portal
-      const basketWidth = 180;
-      const basketHeight = 120;
+      // Check collisions - adjust for larger portal
+      const basketY = 1680; // Updated position for larger portal
+      const basketWidth = 360; // Twice as big
+      const basketHeight = 240; // Twice as big
       
       fallingObjects.forEach(object => {
         if (gameEngineRef.current?.checkCollision(basketXRef.current, basketY, basketWidth, basketHeight, object)) {
@@ -123,19 +123,19 @@ const GameCanvas: React.FC = () => {
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
     
-    // Draw basket/portal image
+    // Draw basket/portal image - made twice as big
     if (basketImageRef.current && basketImageRef.current.complete) {
-      const basketWidth = 180; // Adjust size for the portal
-      const basketHeight = 120;
+      const basketWidth = 360; // Twice as big as before
+      const basketHeight = 240; // Twice as big as before
       const basketX = basketXRef.current - basketWidth / 2;
-      const basketY = 1750; // Slightly higher to accommodate portal image
+      const basketY = 1680; // Adjusted position for larger portal
       
       ctx.drawImage(basketImageRef.current, basketX, basketY, basketWidth, basketHeight);
     } else {
-      // Fallback basket if image doesn't load
+      // Fallback basket if image doesn't load - also twice as big
       ctx.fillStyle = '#00BFFF'; // Cyan color similar to portal
       ctx.beginPath();
-      ctx.ellipse(basketXRef.current, 1810, 90, 30, 0, 0, 2 * Math.PI);
+      ctx.ellipse(basketXRef.current, 1800, 180, 60, 0, 0, 2 * Math.PI);
       ctx.fill();
     }
     

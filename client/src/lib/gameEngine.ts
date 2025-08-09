@@ -33,15 +33,28 @@ export class GameEngine {
     const x = Math.random() * 920 + 80; // Random x position within bounds (1080 - 160 padding)
     const trajectoryVariation = (Math.random() - 0.5) * 150; // Slight horizontal movement
     
-    return {
+    // Array of prime numbers for good objects
+    const goodNumbers = ['2', '3', '5', '7', '11', '13', '17', '19', '23', '29', '31', '37', '41', '43', '47', '53', '59', '83', '89', '97'];
+    
+    const baseObject = {
       id: `obj_${Date.now()}_${Math.random()}`,
       x,
       y: -80,
       vx: trajectoryVariation,
       vy: 200 + (this.gameSpeed * 30), // Base falling speed + game speed modifier
-      type: isGood ? 'good' : 'bad',
-      size: 60 // Larger size for vertical screen
+      type: isGood ? 'good' as const : 'bad' as const,
+      size: 80 // Larger size for the number images
     };
+
+    if (isGood) {
+      const randomNumber = goodNumbers[Math.floor(Math.random() * goodNumbers.length)];
+      return {
+        ...baseObject,
+        imageSrc: `/images/good-objects/${randomNumber}.png`
+      };
+    } else {
+      return baseObject;
+    }
   }
   
   checkCollision(

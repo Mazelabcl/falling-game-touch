@@ -13,6 +13,7 @@ export interface FallingObject {
   vy: number; // velocity y
   type: 'good' | 'bad';
   size: number;
+  imageSrc?: string; // Path to the image for good objects
 }
 
 export interface GameState {

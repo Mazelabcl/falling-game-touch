@@ -11,6 +11,7 @@ const GameCanvas: React.FC = () => {
   const basketXRef = useRef<number>(540); // Use ref for basket position to avoid re-renders
   const gameBackgroundRef = useRef<HTMLImageElement>();
   const basketImageRef = useRef<HTMLImageElement>();
+  const goodObjectImagesRef = useRef<Map<string, HTMLImageElement>>(new Map());
   
   const { 
     phase, 
@@ -36,13 +37,22 @@ const GameCanvas: React.FC = () => {
     
     // Load game background image
     const gameBackground = new Image();
-    gameBackground.src = '/images/game-background.png';
+    gameBackground.src = '/images/game-bg.jpg';
     gameBackgroundRef.current = gameBackground;
     
     // Load basket image
     const basketImage = new Image();
-    basketImage.src = '/images/basket.png';
+    basketImage.src = '/images/portal-basket.png';
     basketImageRef.current = basketImage;
+
+    // Pre-load good object images
+    const goodNumbers = ['2', '3', '5', '7', '11', '13', '17', '19', '23', '29', '31', '37', '41', '43', '47', '53', '59', '83', '89', '97'];
+    goodNumbers.forEach(number => {
+      const image = new Image();
+      const imageSrc = `/images/good-objects/${number}.png`;
+      image.src = imageSrc;
+      goodObjectImagesRef.current.set(imageSrc, image);
+    });
   }, [config.gameSpeed]);
 
   // Mouse move handler with throttling to prevent performance issues
@@ -141,8 +151,29 @@ const GameCanvas: React.FC = () => {
     
     // Draw falling objects
     fallingObjects.forEach(object => {
-      if (object.type === 'good') {
-        // Draw good object (green circle with plus)
+      if (object.type === 'good' && object.imageSrc) {
+        // Draw good object using number image
+        const imageKey = object.imageSrc;
+        let image = goodObjectImagesRef.current.get(imageKey);
+        
+        if (!image) {
+          // Load image if not already loaded
+          image = new Image();
+          image.src = object.imageSrc;
+          goodObjectImagesRef.current.set(imageKey, image);
+        }
+        
+        if (image.complete) {
+          ctx.drawImage(image, object.x, object.y, object.size, object.size);
+        } else {
+          // Fallback while image loads
+          ctx.fillStyle = '#32CD32';
+          ctx.beginPath();
+          ctx.arc(object.x + object.size/2, object.y + object.size/2, object.size/2, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+      } else if (object.type === 'good') {
+        // Fallback for good objects without image
         ctx.fillStyle = '#32CD32';
         ctx.beginPath();
         ctx.arc(object.x + object.size/2, object.y + object.size/2, object.size/2, 0, 2 * Math.PI);

@@ -29,9 +29,9 @@ export class GameEngine {
   }
   
   createFallingObject(): FallingObject {
-    const isGood = Math.random() > 0.3; // 70% chance for good objects
+    const isGood = Math.random() > 0.6; // 40% chance for good objects (more balanced)
     const x = Math.random() * 760 + 160; // Random x position within bounds (1080 - 320 padding for larger objects)
-    const trajectoryVariation = (Math.random() - 0.5) * 150; // Slight horizontal movement
+    const trajectoryVariation = (Math.random() - 0.5) * 400; // Much more horizontal movement for difficulty
     
     // Array of prime numbers for good objects
     const goodNumbers = ['2', '3', '5', '7', '11', '13', '17', '19', '23', '29', '31', '37', '41', '43', '47', '53', '59', '83', '89', '97'];
@@ -43,7 +43,7 @@ export class GameEngine {
       x,
       y: -80,
       vx: trajectoryVariation,
-      vy: 200 + (this.gameSpeed * 30), // Base falling speed + game speed modifier
+      vy: 150 + Math.random() * 200 + (this.gameSpeed * 40), // Variable falling speed for more difficulty
       type: isGood ? 'good' as const : 'bad' as const,
       size: 320 // Extra large size for maximum readability of number images
     };

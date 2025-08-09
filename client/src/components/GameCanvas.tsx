@@ -93,8 +93,8 @@ const GameCanvas: React.FC = () => {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const mouseX = (event.clientX - rect.left) * scaleX;
-    // Clamp basket position to keep it within screen bounds (accounting for basket width)
-    const clampedX = Math.max(180, Math.min(900, mouseX)); // 180px from edge for 360px wide basket
+    // Allow basket to reach much closer to edges
+    const clampedX = Math.max(50, Math.min(1030, mouseX)); // Only 50px from each edge
     updateBasketPosition(clampedX);
   }, [phase, updateBasketPosition]);
 
@@ -124,10 +124,10 @@ const GameCanvas: React.FC = () => {
         addFallingObject(newObject);
       }
       
-      // Check collisions - adjust for larger portal
-      const basketY = 1680; // Updated position for larger portal
+      // Check collisions - adjust for larger portal, lower collision area
+      const basketY = 1750; // Lower position so numbers can enter the basket
       const basketWidth = 360; // Twice as big
-      const basketHeight = 240; // Twice as big
+      const basketHeight = 120; // Smaller collision height so numbers enter the basket
       
       fallingObjects.forEach(object => {
         if (gameEngineRef.current?.checkCollision(basketXRef.current, basketY, basketWidth, basketHeight, object)) {

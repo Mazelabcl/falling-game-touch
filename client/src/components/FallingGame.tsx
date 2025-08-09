@@ -8,7 +8,7 @@ import { Button } from './ui/button';
 import { Settings } from 'lucide-react';
 
 const FallingGame: React.FC = () => {
-  const { phase, startGame, resetGame } = useFallingGame();
+  const { phase, startGame, resetGame, score, config } = useFallingGame();
   const [showConfig, setShowConfig] = useState(false);
   const { toggleMute, isMuted } = useAudio();
 
@@ -54,15 +54,11 @@ const FallingGame: React.FC = () => {
         </Button>
       </div>
       
-      {/* Simple click instruction */}
-      <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 text-center text-white">
-        <p className="text-lg font-semibold">Toca para empezar</p>
-      </div>
+      {/* Remove all text - just make area clickable */}
     </div>
   );
 
   const renderGameOverScreen = () => {
-    const { score, config } = useFallingGame();
     const won = phase === 'won';
     
     return (
@@ -73,19 +69,14 @@ const FallingGame: React.FC = () => {
           backgroundColor: '#4a90e2'
         }}
       >
-        <div className="text-center text-white bg-black/50 p-8 rounded-lg">
-          <h1 className="text-4xl font-bold mb-4">
-            {won ? '🎉 You Won!' : '😔 Game Over'}
-          </h1>
-          <p className="text-lg mb-2">Final Score: {score}</p>
-          <p className="text-md mb-6">Target: {config.pointsToWin} points</p>
+        <div className="text-center bg-black/50 p-8 rounded-lg">
           <div className="space-x-4">
             <Button 
               onClick={handleStartClick}
               size="lg"
               className="text-xl px-8 py-4"
             >
-              Play Again
+              ▶
             </Button>
             <Button 
               onClick={handleResetClick}
@@ -93,7 +84,7 @@ const FallingGame: React.FC = () => {
               size="lg"
               className="text-xl px-8 py-4 bg-white/20 text-white border-white/30"
             >
-              Main Menu
+              ⌂
             </Button>
           </div>
         </div>

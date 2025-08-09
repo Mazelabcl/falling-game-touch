@@ -45,7 +45,7 @@ export class GameEngine {
       vx: trajectoryVariation,
       vy: 200 + (this.gameSpeed * 30), // Base falling speed + game speed modifier
       type: isGood ? 'good' as const : 'bad' as const,
-      size: 80 // Larger size for the number images
+      size: 160 // Much larger size for better readability of number images
     };
 
     if (isGood) {

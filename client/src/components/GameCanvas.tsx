@@ -9,6 +9,8 @@ const GameCanvas: React.FC = () => {
   const animationFrameRef = useRef<number>();
   const lastTimeRef = useRef<number>(0);
   const basketXRef = useRef<number>(540); // Use ref for basket position to avoid re-renders
+  const gameBackgroundRef = useRef<HTMLImageElement>();
+  const basketImageRef = useRef<HTMLImageElement>();
   
   const { 
     phase, 
@@ -28,9 +30,19 @@ const GameCanvas: React.FC = () => {
   
   const { playHit, playSuccess } = useAudio();
 
-  // Initialize game engine
+  // Initialize game engine and load images
   useEffect(() => {
     gameEngineRef.current = new GameEngine(config.gameSpeed);
+    
+    // Load game background image
+    const gameBackground = new Image();
+    gameBackground.src = '/images/game-background.png';
+    gameBackgroundRef.current = gameBackground;
+    
+    // Load basket image
+    const basketImage = new Image();
+    basketImage.src = '/images/basket.png';
+    basketImageRef.current = basketImage;
   }, [config.gameSpeed]);
 
   // Mouse move handler with throttling to prevent performance issues
@@ -72,10 +84,10 @@ const GameCanvas: React.FC = () => {
         addFallingObject(newObject);
       }
       
-      // Check collisions
-      const basketY = 1800; // Fixed basket Y position for vertical screen
-      const basketWidth = 120;
-      const basketHeight = 60;
+      // Check collisions - adjust for new portal position and size
+      const basketY = 1750; // Updated position for portal
+      const basketWidth = 180;
+      const basketHeight = 120;
       
       fallingObjects.forEach(object => {
         if (gameEngineRef.current?.checkCollision(basketXRef.current, basketY, basketWidth, basketHeight, object)) {
@@ -102,27 +114,30 @@ const GameCanvas: React.FC = () => {
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     
-    // Draw background
-    ctx.fillStyle = '#87CEEB'; // Sky blue background
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Draw background image or fallback
+    if (gameBackgroundRef.current && gameBackgroundRef.current.complete) {
+      ctx.drawImage(gameBackgroundRef.current, 0, 0, canvas.width, canvas.height);
+    } else {
+      // Fallback background
+      ctx.fillStyle = '#1e3a8a'; // Dark blue background similar to the image
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
     
-    // Draw ground
-    ctx.fillStyle = '#90EE90'; // Light green ground
-    ctx.fillRect(0, canvas.height - 120, canvas.width, 120);
-    
-    // Draw basket
-    ctx.fillStyle = '#8B4513'; // Brown basket
-    ctx.fillRect(basketXRef.current - 60, 1800, 120, 60);
-    ctx.strokeStyle = '#654321';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(basketXRef.current - 60, 1800, 120, 60);
-    
-    // Draw basket handle
-    ctx.strokeStyle = '#654321';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(basketXRef.current, 1790, 45, 0, Math.PI, true);
-    ctx.stroke();
+    // Draw basket/portal image
+    if (basketImageRef.current && basketImageRef.current.complete) {
+      const basketWidth = 180; // Adjust size for the portal
+      const basketHeight = 120;
+      const basketX = basketXRef.current - basketWidth / 2;
+      const basketY = 1750; // Slightly higher to accommodate portal image
+      
+      ctx.drawImage(basketImageRef.current, basketX, basketY, basketWidth, basketHeight);
+    } else {
+      // Fallback basket if image doesn't load
+      ctx.fillStyle = '#00BFFF'; // Cyan color similar to portal
+      ctx.beginPath();
+      ctx.ellipse(basketXRef.current, 1810, 90, 30, 0, 0, 2 * Math.PI);
+      ctx.fill();
+    }
     
     // Draw falling objects
     fallingObjects.forEach(object => {

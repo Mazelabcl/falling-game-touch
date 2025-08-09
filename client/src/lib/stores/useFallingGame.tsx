@@ -76,7 +76,7 @@ export const useFallingGame = create<FallingGameStore>()(
     },
     
     updateBasketPosition: (x: number) => {
-      set({ basketX: Math.max(180, Math.min(900, x)) }); // Adjusted bounds for larger portal (360px wide)
+      set({ basketX: Math.max(0, Math.min(1080, x)) }); // Allow basket to reach the very edges
     },
     
     updateGameState: (deltaTime: number) => {
@@ -85,13 +85,29 @@ export const useFallingGame = create<FallingGameStore>()(
       
       const newTimeRemaining = Math.max(0, state.timeRemaining - deltaTime);
       
-      // Update falling objects positions
+      // Update falling objects positions with bouncing
       const updatedObjects = state.fallingObjects
-        .map(obj => ({
-          ...obj,
-          x: obj.x + obj.vx * deltaTime,
-          y: obj.y + obj.vy * deltaTime
-        }))
+        .map(obj => {
+          let newX = obj.x + obj.vx * deltaTime;
+          let newY = obj.y + obj.vy * deltaTime;
+          let newVx = obj.vx;
+          
+          // Bounce off left and right edges
+          if (newX <= 0) {
+            newX = 0;
+            newVx = -newVx; // Reverse horizontal velocity
+          } else if (newX >= 1080 - obj.size) {
+            newX = 1080 - obj.size;
+            newVx = -newVx; // Reverse horizontal velocity
+          }
+          
+          return {
+            ...obj,
+            x: newX,
+            y: newY,
+            vx: newVx
+          };
+        })
         .filter(obj => obj.y < 1920); // Remove objects that fell off screen
       
       set({

@@ -70,12 +70,24 @@ export class GameEngine {
     basketHeight: number,
     object: FallingObject
   ): boolean {
-    return (
-      object.x < basketX + basketWidth &&
-      object.x + object.size > basketX &&
-      object.y < basketY + basketHeight &&
-      object.y + object.size > basketY
+    // Center-to-center collision detection for more accurate basket catching
+    const objectCenterX = object.x + object.size / 2;
+    const objectCenterY = object.y + object.size / 2;
+    
+    const basketCenterX = basketX;
+    const basketCenterY = basketY + basketHeight / 2;
+    
+    // Calculate distance between centers
+    const distance = Math.sqrt(
+      Math.pow(objectCenterX - basketCenterX, 2) + 
+      Math.pow(objectCenterY - basketCenterY, 2)
     );
+    
+    // Collision occurs when distance is less than combined radii (basket radius + object radius)
+    const basketRadius = Math.min(basketWidth, basketHeight) / 4; // Smaller effective radius for the basket center
+    const objectRadius = object.size / 4; // Smaller effective radius for the object center
+    
+    return distance <= (basketRadius + objectRadius);
   }
   
   update(deltaTime: number) {

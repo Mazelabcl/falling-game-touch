@@ -48,12 +48,12 @@ const GameUI: React.FC = () => {
         </Button>
       </div>
 
-      {/* Right side progress bar - vertical */}
-      <div className="absolute right-4 top-1/2 transform -translate-y-1/2 w-8 h-80 pointer-events-auto">
-        <div className="bg-black/70 p-3 rounded-lg h-full flex flex-col items-center">
-          <div className="flex-1 w-4 bg-gray-300 rounded-full overflow-hidden relative">
+      {/* Right side progress bar - vertical, larger and cyan colored */}
+      <div className="absolute right-4 top-1/2 transform -translate-y-1/2 w-12 pointer-events-auto" style={{ height: '75vh' }}>
+        <div className="bg-black/40 p-4 rounded-lg h-full flex flex-col items-center">
+          <div className="flex-1 w-6 bg-gray-800/50 rounded-full overflow-hidden relative border border-cyan-400/30">
             <div 
-              className="absolute bottom-0 w-full bg-gradient-to-t from-green-500 to-green-300 transition-all duration-300 ease-out"
+              className="absolute bottom-0 w-full bg-gradient-to-t from-cyan-400 to-cyan-200 transition-all duration-300 ease-out rounded-full shadow-lg shadow-cyan-400/50"
               style={{ height: `${progressPercentage}%` }}
             />
             
@@ -62,7 +62,7 @@ const GameUI: React.FC = () => {
               {[25, 50, 75].map(marker => (
                 <div
                   key={marker}
-                  className="absolute w-full border-t border-black/30"
+                  className="absolute w-full border-t border-cyan-400/20"
                   style={{ bottom: `${marker}%` }}
                 />
               ))}

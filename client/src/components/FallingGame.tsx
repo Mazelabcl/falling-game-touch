@@ -69,7 +69,17 @@ const FallingGame: React.FC = () => {
           backgroundColor: '#4a90e2'
         }}
       >
-        <div className="text-center bg-black/50 p-8 rounded-lg">
+        {/* Win/Lose graphics */}
+        <div className="w-full h-full flex items-center justify-center">
+          <img 
+            src={won ? '/images/win.png' : '/images/lose.png'} 
+            alt={won ? 'Victory' : 'Defeat'}
+            className="max-w-full max-h-full object-contain"
+          />
+        </div>
+        
+        {/* Buttons overlay */}
+        <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2">
           <div className="space-x-4">
             <Button 
               onClick={handleStartClick}

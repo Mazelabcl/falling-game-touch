@@ -93,8 +93,8 @@ const GameCanvas: React.FC = () => {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const mouseX = (event.clientX - rect.left) * scaleX;
-    // Allow basket to reach much closer to edges
-    const clampedX = Math.max(50, Math.min(1030, mouseX)); // Only 50px from each edge
+    // Allow basket to reach the very edges of the screen
+    const clampedX = Math.max(0, Math.min(1080, mouseX)); // Allow basket to go to the very edges
     updateBasketPosition(clampedX);
   }, [phase, updateBasketPosition]);
 
@@ -164,16 +164,19 @@ const GameCanvas: React.FC = () => {
       
       let drawWidth, drawHeight, offsetX = 0, offsetY = 0;
       
+      // Always fit to cover the entire canvas without letterboxing
       if (imgAspectRatio > canvasAspectRatio) {
-        // Image is wider than canvas, fit to height and center horizontally
+        // Image is wider than canvas, fit to height and crop sides
         drawHeight = canvas.height;
         drawWidth = drawHeight * imgAspectRatio;
         offsetX = -(drawWidth - canvas.width) / 2;
+        offsetY = 0;
       } else {
-        // Image is taller than canvas, fit to width
+        // Image is taller than canvas, fit to width and crop top/bottom
         drawWidth = canvas.width;
         drawHeight = drawWidth / imgAspectRatio;
-        offsetY = Math.max(0, -(drawHeight - canvas.height) / 2);
+        offsetX = 0;
+        offsetY = -(drawHeight - canvas.height) / 2;
       }
       
       ctx.drawImage(gameBackgroundRef.current, offsetX, offsetY, drawWidth, drawHeight);

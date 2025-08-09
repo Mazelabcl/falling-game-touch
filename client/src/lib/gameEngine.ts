@@ -45,7 +45,9 @@ export class GameEngine {
       vx: trajectoryVariation,
       vy: 150 + Math.random() * 200 + (this.gameSpeed * 40), // Variable falling speed for more difficulty
       type: isGood ? 'good' as const : 'bad' as const,
-      size: 320 // Extra large size for maximum readability of number images
+      width: 320, // Width for readability
+      height: 416, // 30% taller to fix "achatado" appearance
+      size: 320 // Keep for compatibility
     };
 
     if (isGood) {
@@ -70,9 +72,11 @@ export class GameEngine {
     basketHeight: number,
     object: FallingObject
   ): boolean {
-    // Center-to-center collision detection for more accurate basket catching
-    const objectCenterX = object.x + object.size / 2;
-    const objectCenterY = object.y + object.size / 2;
+    // Center-to-center collision detection for more accurate basket catching using new dimensions
+    const objWidth = object.width || object.size;
+    const objHeight = object.height || object.size;
+    const objectCenterX = object.x + objWidth / 2;
+    const objectCenterY = object.y + objHeight / 2;
     
     const basketCenterX = basketX;
     const basketCenterY = basketY + basketHeight / 2;
@@ -85,7 +89,7 @@ export class GameEngine {
     
     // Collision occurs when distance is less than combined radii (basket radius + object radius)
     const basketRadius = Math.min(basketWidth, basketHeight) / 4; // Smaller effective radius for the basket center
-    const objectRadius = object.size / 4; // Smaller effective radius for the object center
+    const objectRadius = Math.max(objWidth, objHeight) / 4; // Use larger dimension for collision, smaller effective radius for the object center
     
     return distance <= (basketRadius + objectRadius);
   }

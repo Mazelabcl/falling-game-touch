@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useFallingGame } from '../lib/stores/useFallingGame';
 import { useAudio } from '../lib/stores/useAudio';
 import GameCanvas from './GameCanvas';
@@ -10,14 +10,20 @@ import { Settings } from 'lucide-react';
 const FallingGame: React.FC = () => {
   const { phase, startGame, resetGame, score, config } = useFallingGame();
   const [showConfig, setShowConfig] = useState(false);
-  const { toggleMute, isMuted } = useAudio();
+  const { toggleMute, isMuted, playBackgroundMusic, stopBackgroundMusic, playWin, playLose } = useAudio();
 
   const handleStartClick = () => {
     startGame();
+    // Start background music when game begins
+    if (!isMuted) {
+      playBackgroundMusic();
+    }
   };
 
   const handleResetClick = () => {
     resetGame();
+    // Stop background music when returning to menu
+    stopBackgroundMusic();
   };
 
   const handleScreenClick = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -30,6 +36,17 @@ const FallingGame: React.FC = () => {
       handleStartClick();
     }
   };
+
+  // Play win/lose sounds when game ends
+  useEffect(() => {
+    if (phase === 'won') {
+      stopBackgroundMusic();
+      playWin();
+    } else if (phase === 'lost') {
+      stopBackgroundMusic();
+      playLose();
+    }
+  }, [phase, playWin, playLose, stopBackgroundMusic]);
 
   const renderStartScreen = () => (
     <div 
@@ -69,10 +86,10 @@ const FallingGame: React.FC = () => {
           backgroundColor: '#4a90e2'
         }}
       >
-        {/* Win/Lose graphics - clickable area */}
+        {/* Win/Lose graphics - clickable area to return to menu */}
         <div 
           className="w-full h-full flex items-center justify-center cursor-pointer"
-          onClick={handleStartClick}
+          onClick={handleResetClick}
         >
           <img 
             src={won ? '/images/win.png' : '/images/lose.png'} 

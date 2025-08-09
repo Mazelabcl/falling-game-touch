@@ -92,12 +92,13 @@ export const useFallingGame = create<FallingGameStore>()(
           let newY = obj.y + obj.vy * deltaTime;
           let newVx = obj.vx;
           
-          // Bounce off left and right edges
+          // Bounce off left and right edges using width instead of size
+          const objWidth = obj.width || obj.size;
           if (newX <= 0) {
             newX = 0;
             newVx = -newVx; // Reverse horizontal velocity
-          } else if (newX >= 1080 - obj.size) {
-            newX = 1080 - obj.size;
+          } else if (newX >= 1080 - objWidth) {
+            newX = 1080 - objWidth;
             newVx = -newVx; // Reverse horizontal velocity
           }
           

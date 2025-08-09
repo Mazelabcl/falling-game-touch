@@ -210,21 +210,25 @@ const GameCanvas: React.FC = () => {
         let image = goodObjectImagesRef.current.get(imageKey);
         
         if (image && image.complete && image.naturalWidth > 0) {
-          // Draw the number image
+          // Draw the number image with proper aspect ratio (30% taller)
+          const width = object.width || object.size;
+          const height = object.height || object.size;
           try {
-            ctx.drawImage(image, object.x, object.y, object.size, object.size);
+            ctx.drawImage(image, object.x, object.y, width, height);
           } catch (e) {
             // Fallback if image fails to draw
             ctx.fillStyle = '#32CD32';
             ctx.beginPath();
-            ctx.arc(object.x + object.size/2, object.y + object.size/2, object.size/2, 0, 2 * Math.PI);
+            ctx.ellipse(object.x + width/2, object.y + height/2, width/2, height/2, 0, 0, 2 * Math.PI);
             ctx.fill();
           }
         } else {
           // Fallback while image loads or if image failed
+          const width = object.width || object.size;
+          const height = object.height || object.size;
           ctx.fillStyle = '#32CD32';
           ctx.beginPath();
-          ctx.arc(object.x + object.size/2, object.y + object.size/2, object.size/2, 0, 2 * Math.PI);
+          ctx.ellipse(object.x + width/2, object.y + height/2, width/2, height/2, 0, 0, 2 * Math.PI);
           ctx.fill();
           ctx.strokeStyle = '#228B22';
           ctx.lineWidth = 2;
@@ -265,21 +269,25 @@ const GameCanvas: React.FC = () => {
         let image = badObjectImagesRef.current.get(imageKey);
         
         if (image && image.complete && image.naturalWidth > 0) {
-          // Draw the composite number image
+          // Draw the composite number image with proper aspect ratio (30% taller)
+          const width = object.width || object.size;
+          const height = object.height || object.size;
           try {
-            ctx.drawImage(image, object.x, object.y, object.size, object.size);
+            ctx.drawImage(image, object.x, object.y, width, height);
           } catch (e) {
             // Fallback if image fails to draw
             ctx.fillStyle = '#FF4444';
             ctx.beginPath();
-            ctx.arc(object.x + object.size/2, object.y + object.size/2, object.size/2, 0, 2 * Math.PI);
+            ctx.ellipse(object.x + width/2, object.y + height/2, width/2, height/2, 0, 0, 2 * Math.PI);
             ctx.fill();
           }
         } else {
           // Fallback while image loads or if image failed
+          const width = object.width || object.size;
+          const height = object.height || object.size;
           ctx.fillStyle = '#FF4444';
           ctx.beginPath();
-          ctx.arc(object.x + object.size/2, object.y + object.size/2, object.size/2, 0, 2 * Math.PI);
+          ctx.ellipse(object.x + width/2, object.y + height/2, width/2, height/2, 0, 0, 2 * Math.PI);
           ctx.fill();
           ctx.strokeStyle = '#CC0000';
           ctx.lineWidth = 2;

@@ -13,6 +13,8 @@ export interface FallingObject {
   vy: number; // velocity y
   type: 'good' | 'bad';
   size: number;
+  width?: number;
+  height?: number;
   imageSrc?: string; // Path to the image for good objects
 }
 

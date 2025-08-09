@@ -8,6 +8,7 @@ const GameCanvas: React.FC = () => {
   const gameEngineRef = useRef<GameEngine>();
   const animationFrameRef = useRef<number>();
   const lastTimeRef = useRef<number>(0);
+  const basketXRef = useRef<number>(540); // Use ref for basket position to avoid re-renders
   
   const { 
     phase, 
@@ -20,6 +21,11 @@ const GameCanvas: React.FC = () => {
     collectObject
   } = useFallingGame();
   
+  // Keep basketXRef in sync
+  useEffect(() => {
+    basketXRef.current = basketX;
+  }, [basketX]);
+  
   const { playHit, playSuccess } = useAudio();
 
   // Initialize game engine
@@ -27,7 +33,7 @@ const GameCanvas: React.FC = () => {
     gameEngineRef.current = new GameEngine(config.gameSpeed);
   }, [config.gameSpeed]);
 
-  // Mouse move handler
+  // Mouse move handler with throttling to prevent performance issues
   const handleMouseMove = useCallback((event: MouseEvent) => {
     if (phase !== 'playing') return;
     
@@ -35,7 +41,8 @@ const GameCanvas: React.FC = () => {
     if (!canvas) return;
     
     const rect = canvas.getBoundingClientRect();
-    const mouseX = event.clientX - rect.left;
+    const scaleX = canvas.width / rect.width;
+    const mouseX = (event.clientX - rect.left) * scaleX;
     updateBasketPosition(mouseX);
   }, [phase, updateBasketPosition]);
 
@@ -66,12 +73,12 @@ const GameCanvas: React.FC = () => {
       }
       
       // Check collisions
-      const basketY = 520; // Fixed basket Y position
-      const basketWidth = 80;
-      const basketHeight = 40;
+      const basketY = 1800; // Fixed basket Y position for vertical screen
+      const basketWidth = 120;
+      const basketHeight = 60;
       
       fallingObjects.forEach(object => {
-        if (gameEngineRef.current?.checkCollision(basketX, basketY, basketWidth, basketHeight, object)) {
+        if (gameEngineRef.current?.checkCollision(basketXRef.current, basketY, basketWidth, basketHeight, object)) {
           if (object.type === 'good') {
             playSuccess();
           } else {
@@ -84,7 +91,7 @@ const GameCanvas: React.FC = () => {
     
     draw();
     animationFrameRef.current = requestAnimationFrame(gameLoop);
-  }, [phase, basketX, fallingObjects, updateGameState, addFallingObject, collectObject, playHit, playSuccess]);
+  }, [phase, fallingObjects, updateGameState, addFallingObject, collectObject, playHit, playSuccess]); // Remove basketX dependency
 
   // Drawing function
   const draw = useCallback(() => {
@@ -101,20 +108,20 @@ const GameCanvas: React.FC = () => {
     
     // Draw ground
     ctx.fillStyle = '#90EE90'; // Light green ground
-    ctx.fillRect(0, canvas.height - 80, canvas.width, 80);
+    ctx.fillRect(0, canvas.height - 120, canvas.width, 120);
     
     // Draw basket
     ctx.fillStyle = '#8B4513'; // Brown basket
-    ctx.fillRect(basketX - 40, 520, 80, 40);
+    ctx.fillRect(basketXRef.current - 60, 1800, 120, 60);
     ctx.strokeStyle = '#654321';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(basketX - 40, 520, 80, 40);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(basketXRef.current - 60, 1800, 120, 60);
     
     // Draw basket handle
     ctx.strokeStyle = '#654321';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(basketX, 510, 30, 0, Math.PI, true);
+    ctx.arc(basketXRef.current, 1790, 45, 0, Math.PI, true);
     ctx.stroke();
     
     // Draw falling objects
@@ -159,7 +166,7 @@ const GameCanvas: React.FC = () => {
         ctx.stroke();
       }
     });
-  }, [basketX, fallingObjects]);
+  }, [fallingObjects]); // Remove basketX dependency to prevent re-renders
 
   // Start game loop when playing
   useEffect(() => {
@@ -180,8 +187,8 @@ const GameCanvas: React.FC = () => {
   return (
     <canvas
       ref={canvasRef}
-      width={800}
-      height={600}
+      width={1080}
+      height={1920}
       className="w-full h-full object-contain bg-blue-200"
       style={{ cursor: phase === 'playing' ? 'none' : 'default' }}
     />

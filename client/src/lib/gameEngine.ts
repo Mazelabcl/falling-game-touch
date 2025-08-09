@@ -30,17 +30,17 @@ export class GameEngine {
   
   createFallingObject(): FallingObject {
     const isGood = Math.random() > 0.3; // 70% chance for good objects
-    const x = Math.random() * 700 + 50; // Random x position within bounds
-    const trajectoryVariation = (Math.random() - 0.5) * 100; // Slight horizontal movement
+    const x = Math.random() * 920 + 80; // Random x position within bounds (1080 - 160 padding)
+    const trajectoryVariation = (Math.random() - 0.5) * 150; // Slight horizontal movement
     
     return {
       id: `obj_${Date.now()}_${Math.random()}`,
       x,
-      y: -50,
+      y: -80,
       vx: trajectoryVariation,
-      vy: 100 + (this.gameSpeed * 20), // Base falling speed + game speed modifier
+      vy: 200 + (this.gameSpeed * 30), // Base falling speed + game speed modifier
       type: isGood ? 'good' : 'bad',
-      size: 40
+      size: 60 // Larger size for vertical screen
     };
   }
   

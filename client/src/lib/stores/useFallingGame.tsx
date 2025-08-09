@@ -32,7 +32,7 @@ const initialState: GameState = {
   phase: 'start',
   score: 0,
   timeRemaining: 60,
-  basketX: 400, // center of screen
+  basketX: 540, // center of 1080px screen
   fallingObjects: []
 };
 
@@ -48,7 +48,7 @@ export const useFallingGame = create<FallingGameStore>()(
         score: 0,
         timeRemaining: config.playTime,
         fallingObjects: [],
-        basketX: 400
+        basketX: 540
       });
     },
     
@@ -76,7 +76,7 @@ export const useFallingGame = create<FallingGameStore>()(
     },
     
     updateBasketPosition: (x: number) => {
-      set({ basketX: Math.max(50, Math.min(750, x)) }); // Keep basket within bounds
+      set({ basketX: Math.max(80, Math.min(1000, x)) }); // Keep basket within bounds for 1080px width
     },
     
     updateGameState: (deltaTime: number) => {
@@ -92,7 +92,7 @@ export const useFallingGame = create<FallingGameStore>()(
           x: obj.x + obj.vx * deltaTime,
           y: obj.y + obj.vy * deltaTime
         }))
-        .filter(obj => obj.y < 600); // Remove objects that fell off screen
+        .filter(obj => obj.y < 1920); // Remove objects that fell off screen
       
       set({
         timeRemaining: newTimeRemaining,

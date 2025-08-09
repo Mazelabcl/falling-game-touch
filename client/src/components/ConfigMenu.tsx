@@ -41,10 +41,13 @@ const ConfigMenu: React.FC<ConfigMenuProps> = ({ isOpen, onClose }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px]" aria-describedby="config-description">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-center">Game Configuration</DialogTitle>
         </DialogHeader>
+        <div id="config-description" className="sr-only">
+          Configure game settings including speed, time, and points to win
+        </div>
         
         <div className="space-y-6 py-4">
           <Card>
